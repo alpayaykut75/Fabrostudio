@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabro Studio</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'system-ui', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Inter', '-apple-system', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        // Fabro token'ları: açık tema (kırık beyaz) ve gece teması, CSS değişkenlerinden
+                        fabro: {
+                            bg: 'rgb(var(--bg) / <alpha-value>)',
+                            surface: 'rgb(var(--surface) / <alpha-value>)',
+                            raised: 'rgb(var(--raised) / <alpha-value>)',
+                            line: 'rgb(var(--line) / <alpha-value>)',
+                            ink: 'rgb(var(--ink) / <alpha-value>)',
+                            muted: 'rgb(var(--muted) / <alpha-value>)',
+                            seal: '#D97757', // Yalnızca mühür: ikon, ilerleme ucu, Fabro köşesi
+                        }
+                    },
+                    borderRadius: {
+                        'xl2': '24px',
+                    },
+                    boxShadow: {
+                        'fab': '0 8px 24px rgba(20,20,19,0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Açık tema: Fabro kırık beyaz (düğmeyle seçilir) */
+        :root[data-theme=light] {
+            color-scheme: light;
+            --bg: 255 246 241; --surface: 255 255 255; --raised: 247 238 232;
+            --line: 234 226 220; --ink: 20 20 19; --muted: 110 109 104;
+            --wm-moono: #141413; --wm-quiboo: #8F6A00; --wm-voyaboo: #2F7A7C; --wm-caliso: #D8492C;
+            --cta-bg: #141413; --cta-fg: #FFF6F1; --cta-muted: rgba(255,246,241,.7); --cta-line: transparent;
+            --cta-btn-bg: #FFF6F1; --cta-btn-fg: #141413;
+            --icon-edge: transparent;
+        }
+        /* Gece teması (varsayılan): Fabro gece paleti */
+        :root, :root[data-theme=dark] {
+            color-scheme: dark;
+            --bg: 14 14 13; --surface: 26 25 24; --raised: 36 35 32;
+            --line: 42 40 38; --ink: 244 241 236; --muted: 156 154 148;
+            --wm-moono: #F4F1EC; --wm-quiboo: #F2C744; --wm-voyaboo: #3EC1B9; --wm-caliso: #E8663A;
+            --cta-bg: #1A1918; --cta-fg: #F4F1EC; --cta-muted: #9C9A94; --cta-line: #2A2826;
+            --cta-btn-bg: #F4F1EC; --cta-btn-fg: #0E0E0D;
+            --icon-edge: rgba(255,255,255,.09);
+        }
+        body { transition: background-color .2s ease, color .2s ease; }
+        .cta { background: var(--cta-bg); color: var(--cta-fg); border: 1px solid var(--cta-line); }
+        .cta p { color: var(--cta-muted); }
+        .cta-btn { background: var(--cta-btn-bg); color: var(--cta-btn-fg); }
+        .cta-btn:hover { opacity: .9; }
+        .app-icon { box-shadow: inset 0 0 0 1px var(--icon-edge); position: relative; }
+        .app-icon::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--icon-edge); pointer-events: none; }
+        .theme-btn .sun { display: none; }
+        .is-dark .theme-btn .sun { display: block; }
+        .is-dark .theme-btn .moon { display: none; }
+        html { scroll-padding-top: 88px; }
+        body { overflow-x: clip; }
+
+        /* iOS squircle ikon formu */
+        .app-icon { border-radius: 22.5%; overflow: hidden; display: block; flex: none; }
+        .app-icon svg { width: 100%; height: 100%; display: block; }
+
+        /* Halka-O wordmark: son O, Fabro halkası ve mühürle çizilir */
+        .wm { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+        .wm svg { height: .72em; width: .72em; vertical-align: -.005em; margin-left: .02em; display: inline-block; }
+
+        /* Açılış hareketi: halka 12'den 8'e çizilir, mühür oturur, sembol belirir (900 ms) */
+        .play .ring { stroke-dasharray: 175; stroke-dashoffset: 175; animation: draw .55s cubic-bezier(.6,0,.3,1) forwards; }
+        .play .seal { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: pop .25s .55s cubic-bezier(.3,1.6,.5,1) forwards; }
+        .play .sym { opacity: 0; animation: fade .2s .7s ease-out forwards; }
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+        @keyframes pop { to { transform: scale(1); } }
+        @keyframes fade { to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            .play .ring, .play .seal, .play .sym { animation: none; stroke-dashoffset: 0; transform: none; opacity: 1; }
+        }
+        :focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 3px; border-radius: 12px; }
+    </style>
+</head>
+<body class="bg-fabro-bg text-fabro-ink font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Üst Navigasyon Çubuğu -->
+    <header class="sticky top-0 z-40 bg-fabro-bg/90 backdrop-blur-md border-b border-fabro-line">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-3">
+            <!-- Marka Logosu -->
+            <button onclick="scrollToTop()" class="flex items-center gap-3 text-left min-h-[44px]" aria-label="Fabro Studio, sayfanın başına dön">
+                <span class="app-icon w-10 h-10" data-icon="fabro"></span>
+                <span class="wm text-[19px] sm:text-xl text-fabro-ink hidden min-[400px]:inline" aria-hidden="true">Fabr<span data-ring-o></span> <span class="font-bold">Studio</span></span>
+            </button>
+
+            <!-- Navigasyon -->
+            <div class="flex items-center gap-2">
+            <nav class="flex items-center bg-fabro-surface p-1 rounded-full border border-fabro-line" aria-label="Ana menü">
+                <a href="#urunler" class="px-3 sm:px-4 py-2 rounded-full text-[13px] sm:text-sm font-display font-semibold bg-fabro-raised text-fabro-ink">Ürünler</a>
+                <button onclick="openLegalModal('privacy')" class="px-3 sm:px-4 py-2 rounded-full text-[13px] sm:text-sm font-display font-semibold text-fabro-muted hover:text-fabro-ink transition-colors">Gizlilik</button>
+                <button onclick="openLegalModal('support')" class="px-3 sm:px-4 py-2 rounded-full text-[13px] sm:text-sm font-display font-semibold text-fabro-muted hover:text-fabro-ink transition-colors">Destek</button>
+            </nav>
+            <button id="theme-btn" type="button" onclick="toggleTheme()" class="theme-btn w-11 h-11 rounded-full bg-fabro-surface border border-fabro-line flex items-center justify-center text-fabro-ink hover:border-fabro-ink/40 transition-colors flex-none" aria-label="Açık moda geç">
+                <svg class="moon w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <svg class="sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+
+        <!-- Hero -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-10">
+            <div class="max-w-3xl mx-auto text-center">
+                <!-- Açılış sahnesi: Fabro logosundaki nokta halkadan çıkar, uygulamaya dönüşür -->
+                <div class="mb-10 flex flex-col items-center">
+                    <button id="splash" type="button" class="relative rounded-[22.5%]" aria-label="Fabro Studio">
+                        <span id="splash-glow" class="absolute -inset-8 rounded-full blur-3xl opacity-0 pointer-events-none transition-none" aria-hidden="true"></span>
+                        <span class="app-icon relative w-[168px] h-[168px] sm:w-[200px] sm:h-[200px]" style="box-shadow:0 24px 48px -16px rgba(0,0,0,.45)">
+                            <svg id="sp" viewBox="0 0 100 100" aria-hidden="true">
+                                <defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop id="spg0" offset="0" stop-color="#2c2c2b"/><stop id="spg1" offset="1" stop-color="#141413"/></linearGradient></defs>
+                                <rect width="100" height="100" fill="url(#spg)"/>
+                                <path id="sp-ring" d="M50 8.5A41.5 41.5 0 1 1 14.06 70.75" stroke="#FFF6F1" stroke-width="5" stroke-linecap="round" fill="none"/>
+                                <g id="sp-sym"></g>
+                                <circle id="sp-dot" cx="50" cy="50" r="8.5" fill="#D97757" stroke="#FFF6F1" stroke-width="0"/>
+                            </svg>
+                        </span>
+                    </button>
+                    <div class="relative h-[64px] w-full mt-6" aria-live="off">
+                        <div id="sp-w0" class="absolute inset-x-0 top-0 flex justify-center">
+                            <span class="wm text-[28px] sm:text-[30px] text-fabro-ink" aria-label="Fabro Studio">Fabr<span data-ring-o></span> <span class="font-bold">Studio</span></span>
+                        </div>
+                        <div id="sp-w1" class="absolute inset-x-0 top-0 flex flex-col items-center gap-2" style="opacity:0">
+                            <span id="sp-wm" class="text-[28px] sm:text-[30px]"></span>
+                            <span class="flex items-center gap-1.5 text-[13px] font-medium text-fabro-muted"><span class="app-icon w-4 h-4" data-icon="fabro"></span>Fabro Studio'dan</span>
+                        </div>
+                    </div>
+                </div>
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-fabro-surface border border-fabro-line text-[13px] font-semibold text-fabro-muted">
+                    Bağımsız mobil ürün stüdyosu
+                </span>
+                <h1 class="mt-6 font-display font-extrabold text-[34px] sm:text-5xl tracking-tight leading-[1.08] text-fabro-ink" style="text-wrap: balance">
+                    Karmaşık işleri sade ve özenli mobil deneyimlere dönüştürüyoruz.
+                </h1>
+                <p class="mt-5 text-[17px] sm:text-lg text-fabro-muted leading-relaxed max-w-2xl mx-auto">
+                    Fabro Studio; borsa eğitiminden sınav hazırlığına, seyahat planlamadan antrenmana kadar günlük hayatı kolaylaştıran mobil uygulamalar geliştirir.
+                </p>
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <a href="#urunler" class="min-h-[48px] px-6 rounded-full bg-fabro-ink text-fabro-bg font-display font-semibold text-[15px] hover:bg-fabro-ink/90 transition-colors flex items-center gap-2">
+                        <span>Uygulamalarımızı keşfedin</span>
+                        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                    </a>
+                    <button onclick="openLegalModal('support')" class="min-h-[48px] px-6 rounded-full bg-fabro-surface border border-fabro-line text-fabro-ink font-display font-semibold text-[15px] hover:border-fabro-ink/40 transition-colors">
+                        İletişime geçin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Uygulama rafı -->
+            <div class="mt-14 sm:mt-16 mx-auto max-w-4xl rounded-xl2 bg-fabro-surface border border-fabro-line px-4 sm:px-10 py-8 sm:py-10">
+                <div id="family" class="play grid grid-cols-4 sm:grid-cols-7 gap-y-7 gap-x-3 justify-items-center"></div>
+            </div>
+        </section>
+
+        <!-- Ürünler -->
+        <section id="urunler" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-fabro-line pb-5 mb-8">
+                <div>
+                    <span class="text-[13px] font-semibold text-fabro-muted">Ürün ailesi</span>
+                    <h2 class="font-display font-extrabold text-[28px] sm:text-[32px] tracking-tight text-fabro-ink mt-1">Uygulamalarımız</h2>
+                </div>
+                <p class="text-[15px] text-fabro-muted max-w-md">
+                    Finans, eğitim, seyahat ve antrenman için geliştirdiğimiz uygulamalar. Ayrıntılar için bir uygulamaya dokunun.
+                </p>
+            </div>
+            <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+        </section>
+
+        <!-- İletişim -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+            <div class="cta rounded-xl2 px-6 sm:px-10 py-9 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-xl">
+                    <h2 class="font-display font-extrabold text-[26px] sm:text-[30px] tracking-tight leading-tight">Bir sorunuz mu var?</h2>
+                    <p class="mt-2 text-[15px] sm:text-[17px] leading-relaxed">Uygulamalarımız, aboneliğiniz ya da hesabınızla ilgili her konuda destek ekibimize yazabilirsiniz. Hafta içi 24 saat içinde yanıt veriyoruz.</p>
+                </div>
+                <button onclick="openLegalModal('support')" class="cta-btn min-h-[48px] px-6 rounded-full font-display font-semibold text-[15px] transition-opacity flex items-center gap-2 self-start md:self-auto flex-none">
+                    <i data-lucide="mail" class="w-4 h-4"></i><span>Destek ekibine yazın</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi: Fabro köşesi -->
+    <footer class="border-t border-fabro-line bg-fabro-surface">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div class="flex items-center gap-2.5">
+                <span class="app-icon w-8 h-8" data-icon="fabro"></span>
+                <span class="wm text-[17px] text-fabro-ink" aria-label="Fabro Studio">Fabr<span data-ring-o></span> <span class="font-bold">Studio</span></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-x-2 text-[13px] font-medium text-fabro-muted">
+                <button onclick="openLegalModal('privacy')" class="px-2 min-h-[44px] hover:text-fabro-ink transition-colors">Gizlilik politikası</button>
+                <button onclick="openLegalModal('terms')" class="px-2 min-h-[44px] hover:text-fabro-ink transition-colors">Kullanım koşulları</button>
+                <button onclick="openLegalModal('support')" class="px-2 min-h-[44px] hover:text-fabro-ink transition-colors">Destek ve iletişim</button>
+            </div>
+            <p class="text-[13px] text-fabro-muted text-center sm:text-right">© 2026 Fabro Studio. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <!-- Detay ve yasal metin modalı -->
+    <div id="app-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeAppModal()" role="dialog" aria-modal="true">
+        <div class="bg-fabro-surface rounded-xl2 max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-fabro-line relative">
+            <button onclick="closeAppModal()" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-fabro-raised flex items-center justify-center text-fabro-ink hover:bg-fabro-ink hover:text-fabro-bg transition-colors" aria-label="Kapat">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-box" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" role="status" aria-live="polite">
+        <div class="bg-fabro-ink text-fabro-bg px-4 py-2.5 rounded-full shadow-fab text-[13px] font-display font-semibold flex items-center gap-2">
+            <i data-lucide="circle-check" class="w-4 h-4"></i>
+            <span id="toast-message">Kopyalandı</span>
+        </div>
+    </div>
+
+    <script>
+    {
+        // ===== Fabro ikon sistemi (marka rehberi, bölüm 3) =====
+        const C = '#FFF6F1', INK = '#141413', SEAL_C = '#D97757';
+        const RING = 'M50 8.5A41.5 41.5 0 1 1 14.06 70.75'; // merkez (50,50), r 41,5, 12'den 8'e 240°
+        const SEAL = [14.06, 29.25];                         // saat 10 konumu
+        const SUPPORT = 'support@fabrostudio.com';
+        const st = (c, w = 9) => `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+        const sym = {
+            moono: c => `<path d="M33 60L45 48L54 56L67 40" ${st(c)}/>`,
+            quant: c => `<circle cx="47" cy="47" r="12" ${st(c)}/><path d="M56 56L66 66" ${st(c)}/>`,
+            mini: c => `<path d="M40.5 40Q40.5 30 50.5 30Q60.5 30 60.5 39.5Q60.5 46 53.5 49Q50.5 50.5 50.5 55.5" ${st(c)}/><circle cx="50.5" cy="67.5" r="5.6" fill="${c}"/>`,
+            quiboo: c => sym.mini(c),
+            voyaboo: c => `<path d="M35 36L66 48L52 52L48 66Z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`,
+            caliso: c => `<circle cx="55" cy="31" r="6" fill="${c}"/><path d="M53 42L45 51L57 58L49 69M53 42H66" ${st(c, 8)}/>`
+        };
+        // Zemin işlemi: üstte %12 açılan düz dikey geçiş
+        const mix = (h, t) => { const n = parseInt(h.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0')).join(''); };
+        let uid = 0;
+
+        const icons = {
+            fabro: { name: 'Fabro Studio', bg: INK },
+            moono: { name: 'MOONO', bg: '#6A50B8', s: '#00C4CC' },
+            quant: { name: 'MOONO Quant', bg: '#3A2870', s: '#00C4CC' },
+            quiboo: { name: 'QUIBOO', bg: '#D6A40F', s: C },
+            mini: { name: 'QUIBOO Mini', bg: '#F2C744', s: C },
+            voyaboo: { name: 'VOYABOO', bg: '#2F7A7C', s: C },
+            caliso: { name: 'CALISO', bg: '#E8573A', s: C, halo: 3.8 }
+        };
+        function iconSvg(key) {
+            const a = icons[key];
+            const id = 'g' + (uid++);
+            // Çatı marka: aynı kanonik halka, mühür merkezde. Uygulamalarda mühür halkanın açıklığına çıkar.
+            if (key === 'fabro') {
+                return `<svg viewBox="0 0 100 100" role="img" aria-label="Fabro Studio ikonu"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(a.bg, .12)}"/><stop offset="1" stop-color="${a.bg}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/><path class="ring" d="${RING}" ${st(C, 5)}/><circle class="seal" cx="50" cy="50" r="8.5" fill="${SEAL_C}"/></svg>`;
+            }
+            return `<svg viewBox="0 0 100 100" role="img" aria-label="${a.name} ikonu"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix(a.bg, .12)}"/><stop offset="1" stop-color="${a.bg}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/><path class="ring" d="${RING}" ${st(C, 5)}/><circle class="seal" cx="${SEAL[0]}" cy="${SEAL[1]}" r="5.4" fill="${SEAL_C}" stroke="${C}" stroke-width="${a.halo || 2.4}"/><g class="sym">${sym[key](a.s)}</g></svg>`;
+        }
+        const ringO = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${RING}" stroke="currentColor" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="${SEAL[0]}" cy="${SEAL[1]}" r="9.5" fill="${SEAL_C}"/></svg>`;
+        const wordmark = (name, sub) => `<span class="wm" aria-label="${name}${sub ? ' ' + sub : ''}">${name.slice(0, -1)}${ringO}${sub ? `<span class="text-[.45em] font-bold ml-1.5 opacity-80">${sub}</span>` : ''}</span>`;
+
+        // ===== Uygulama verisi (marka rehberi, bölüm 1) =====
+        const appsData = {
+            moono: {
+                name: 'MOONO', icon: 'moono', wmColor: 'var(--wm-moono)',
+                category: 'Finansal okuryazarlık',
+                short: 'Yatırım dünyasına bilimsel temellerle adım atmak isteyenler için kademeli borsa müfredatı ve kişisel finans koçu. Alt markası MOONO Quant ile analiz araçları.',
+                description: 'Yatırım dünyasına adım atanlar ve portföyünü bilimsel temellerle yönetmek isteyenler için geliştirilmiş kapsamlı finans akademisi.',
+                features: [
+                    '50 derslik kademeli borsa ve temel analiz müfredatı',
+                    'Kişiselleştirilmiş yapay zeka destekli finans koçu',
+                    'MOONO Quant: risk yönetimi ve kantitatif simülasyon araçları'
+                ],
+                domain: 'moono.app',
+                extra: 'quant'
+            },
+            quiboo: {
+                name: 'QUIBOO', sub: 've Mini', icon: 'mini', wmColor: 'var(--wm-quiboo)',
+                category: 'Eğitim',
+                short: 'Ortaokul LGS öğrencileri için akıllı eksiklik haritası; 4. sınıf öğrencileri için QUIBOO Mini ile oyunlaştırılmış öğrenme.',
+                description: 'Öğrencilerin yaş grubuna göre arayüz ve pedagoji tonunu uyarlayan çift katmanlı sınav hazırlık platformu.',
+                features: [
+                    'QUIBOO (LGS): akıllı soru takibi, eksiklik haritası ve deneme analizi',
+                    'QUIBOO Mini (4. sınıf): oyunlaştırılmış görevler ve ödül mekanizması',
+                    'Veli ve öğrenci için sade ilerleme raporları'
+                ],
+                domain: 'quiboo.app'
+            },
+            voyaboo: {
+                name: 'VOYABOO', icon: 'voyaboo', wmColor: 'var(--wm-voyaboo)',
+                category: 'Seyahat',
+                short: 'Rotaları, durakları, bütçeyi ve gezi notlarını tek bir sade akışta toplayan kişisel seyahat arkadaşı.',
+                description: 'Seyahat planlamasını karmaşık listelerden kurtaran, keşfedilecek rotaları ve gezi notlarını tek bir ferah deneyimde sunan seyahat arkadaşı.',
+                features: [
+                    'Şehir bazlı akıllı gezi rotaları ve günlük planlayıcı',
+                    'Tatil bütçesi ve rezervasyon durumunu tek bakışta takip',
+                    'Sade, dikkat dağıtmayan harita ve durak yönetimi'
+                ],
+                domain: 'voyaboo.app'
+            },
+            caliso: {
+                name: 'CALISO', icon: 'caliso', wmColor: 'var(--wm-caliso)',
+                category: 'Antrenman · Apple Watch',
+                short: 'iPhone ve Apple Watch için antrenman ve interval uygulaması. Telefonda kurduğun antrenman, kaydettiğin an saate gider.',
+                description: 'Antrenmanlarını iPhone\'da kurup Apple Watch\'ta bileğinden takip etmeni sağlayan sade antrenman ve interval asistanı.',
+                features: [
+                    'Set, tur ve interval bazlı antrenman kurgulama',
+                    'Apple Watch\'ta tur sayacı ve haptik geçiş uyarıları',
+                    'Telefon ile saat arasında anında senkronizasyon'
+                ],
+                domain: 'caliso.app'
+            }
+        };
+
+        const $ = id => document.getElementById(id);
+
+        // ===== Çizim =====
+        function render() {
+            document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = iconSvg(el.dataset.icon); });
+            document.querySelectorAll('[data-ring-o]').forEach(el => { el.outerHTML = ringO; });
+
+            $('family').innerHTML = ['fabro', 'moono', 'quant', 'quiboo', 'mini', 'voyaboo', 'caliso'].map(k => `
+                <div class="flex flex-col items-center gap-2.5 w-full">
+                    <span class="app-icon w-[68px] h-[68px] sm:w-[76px] sm:h-[76px]" style="box-shadow:0 8px 18px -6px rgba(20,20,19,.25)">${iconSvg(k)}</span>
+                    <span class="text-[13px] font-medium text-fabro-muted text-center leading-tight">${icons[k].name}</span>
+                </div>`).join('');
+
+            $('apps-grid').innerHTML = Object.entries(appsData).map(([key, app]) => `
+                <button type="button" data-app="${key}" class="group text-left bg-fabro-surface rounded-xl2 p-6 sm:p-7 border border-fabro-line hover:border-fabro-ink/40 transition-colors flex flex-col gap-5">
+                    <div class="flex items-start justify-between gap-4 w-full">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <span class="app-icon w-16 h-16">${iconSvg(app.icon)}</span>
+                            <div class="min-w-0">
+                                <span class="text-[13px] font-semibold text-fabro-muted">${app.category}</span>
+                                <div class="text-[28px] sm:text-[30px] mt-1" style="color:${app.wmColor}">${wordmark(app.name, app.sub)}</div>
+                            </div>
+                        </div>
+                        <span class="w-11 h-11 rounded-full bg-fabro-raised flex items-center justify-center text-fabro-ink group-hover:bg-fabro-ink group-hover:text-fabro-bg transition-colors flex-none">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <p class="text-[15px] text-fabro-muted leading-relaxed">${app.short}</p>
+                    <div class="w-full flex items-center justify-between pt-4 border-t border-fabro-line text-[13px]">
+                        <span class="font-medium text-fabro-muted">${app.domain}</span>
+                        <span class="font-display font-semibold text-fabro-ink">İncele →</span>
+                    </div>
+                </button>`).join('');
+
+            document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => openAppModal(b.dataset.app)));
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function showModal() {
+            $('app-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ===== Uygulama detay modalı =====
+        function openAppModal(key) {
+            const app = appsData[key];
+            if (!app) return;
+            const featuresHtml = app.features.map(item => `
+                <li class="flex items-start gap-2.5 text-[15px] text-fabro-ink/85">
+                    <span class="w-1.5 h-1.5 rounded-full bg-fabro-ink/40 mt-2 shrink-0"></span>
+                    <span>${item}</span>
+                </li>`).join('');
+            const quant = app.extra ? `
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="app-icon w-10 h-10">${iconSvg(app.extra)}</span>
+                    <p class="text-[13px] text-fabro-muted"><b class="text-fabro-ink font-semibold">MOONO Quant</b>, MOONO'nun gelişmiş analiz ve simülasyon araçlarını sunan kardeş uygulaması.</p>
+                </div>` : '';
+            $('modal-content').innerHTML = `
+                <div class="flex items-center gap-4 mb-5 pr-12">
+                    <span class="app-icon w-16 h-16">${iconSvg(app.icon)}</span>
+                    <div>
+                        <span class="text-[13px] font-semibold text-fabro-muted">${app.category}</span>
+                        <div class="text-[28px] mt-1" style="color:${app.wmColor}">${wordmark(app.name, app.sub)}</div>
+                        <div class="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-fabro-muted"><span class="app-icon w-4 h-4">${iconSvg('fabro')}</span>Fabro Studio'dan</div>
+                    </div>
+                </div>
+                <p class="text-[15px] text-fabro-muted leading-relaxed mb-5">${app.description}</p>
+                <div class="bg-fabro-bg rounded-xl2 p-5 border border-fabro-line mb-5">
+                    <span class="text-[13px] font-semibold text-fabro-muted block mb-3">Öne çıkan özellikler</span>
+                    <ul class="space-y-2">${featuresHtml}</ul>
+                </div>
+                ${quant}
+                <div class="flex items-center justify-between gap-3 pt-4 border-t border-fabro-line">
+                    <span class="text-[13px] font-medium text-fabro-muted">${app.domain}</span>
+                    <button onclick="closeAppModal(); openLegalModal('support');" class="min-h-[44px] px-5 rounded-full bg-fabro-ink text-fabro-bg text-[13px] font-display font-semibold hover:bg-fabro-ink/90 transition-colors">
+                        Uygulama desteği
+                    </button>
+                </div>`;
+            showModal();
+        }
+
+        function closeAppModal() {
+            $('app-modal').classList.add('hidden');
+        }
+
+        // ===== Gizlilik, koşullar ve destek (App Store ve Google Play için her zaman erişilebilir) =====
+        const legalHead = (eyebrow, title) => `<span class="text-[13px] font-semibold text-fabro-muted">${eyebrow}</span><h3 class="font-display font-extrabold text-[28px] leading-tight tracking-tight text-fabro-ink mt-1 pr-12">${title}</h3>`;
+        const legalBox = 'bg-fabro-bg rounded-xl2 p-5 border border-fabro-line space-y-3 text-[15px] text-fabro-ink/85 leading-relaxed';
+        const okBtn = label => `<div class="pt-2 flex justify-end"><button onclick="closeAppModal()" class="min-h-[44px] px-6 rounded-full bg-fabro-ink text-fabro-bg text-[13px] font-display font-semibold">${label}</button></div>`;
+
+        function openLegalModal(type) {
+            let html = '';
+            if (type === 'privacy') {
+                html = `<div class="space-y-4">
+                    ${legalHead('Yasal bilgilendirme', 'Gizlilik politikası')}
+                    <p class="text-[13px] text-fabro-muted">Son güncelleme: Aralık 2026. Fabro Studio uygulamaları: MOONO, MOONO Quant, QUIBOO, QUIBOO Mini, VOYABOO, CALISO.</p>
+                    <div class="${legalBox}">
+                        <p><strong>1. Veri toplama ilkesi:</strong> Fabro Studio uygulamaları gizliliği merkeze alır. Uygulamalarımız yalnızca temel işlevsellik ve kullanıcı ilerlemesini senkronize etmek için gereken en az veriyi işler.</p>
+                        <p><strong>2. Çocukların gizliliği (QUIBOO ve QUIBOO Mini):</strong> Eğitim uygulamalarımızda üçüncü taraf reklam ağları bulunmaz ve öğrencilerin kişisel verileri ticari amaçlarla paylaşılmaz.</p>
+                        <p><strong>3. Konum ve seyahat verileri (VOYABOO):</strong> Seyahat ve rota planlama özellikleri yalnızca kullanıcının açık izniyle çalışır; konum geçmişiniz üçüncü taraflara satılmaz veya paylaşılmaz.</p>
+                        <p><strong>4. Antrenman ve aktivite verileri (CALISO):</strong> iPhone ve Apple Watch'taki antrenman verileriniz yalnızca cihazınızda ve kişisel iCloud hesabınızda saklanır.</p>
+                        <p><strong>5. İletişim ve veri silme:</strong> Hesabınıza ait tüm verilerin kalıcı olarak silinmesini talep etmek için dilediğiniz zaman <strong>${SUPPORT}</strong> adresine e-posta gönderebilirsiniz.</p>
+                    </div>
+                    ${okBtn('Anladım')}
+                </div>`;
+            } else if (type === 'terms') {
+                html = `<div class="space-y-4">
+                    ${legalHead('Yasal bilgilendirme', 'Kullanım koşulları')}
+                    <div class="${legalBox}">
+                        <p><strong>1. Hizmet kapsamı:</strong> Fabro Studio tarafından sunulan tüm mobil uygulamalar kişisel eğitim, seyahat planlama, antrenman ve finansal okuryazarlık amaçlıdır.</p>
+                        <p><strong>2. Finansal uyarı (MOONO ve MOONO Quant):</strong> MOONO ve MOONO Quant içinde yer alan tüm dersler, simülasyonlar ve analiz araçları yalnızca eğitim amaçlı olup yatırım danışmanlığı kapsamında değerlendirilemez.</p>
+                        <p><strong>3. Fikri mülkiyet:</strong> Fabro Studio, MOONO, QUIBOO, VOYABOO ve CALISO marka adları, arayüz tasarımları ve içerikleri Fabro Studio'ya aittir.</p>
+                    </div>
+                    ${okBtn('Kapat')}
+                </div>`;
+            } else if (type === 'support') {
+                html = `<div class="space-y-4">
+                    ${legalHead('İletişim ve yardım', 'Fabro Studio destek')}
+                    <p class="text-[15px] text-fabro-muted leading-relaxed">Uygulamalarımızla ilgili sorularınız, geri bildirimleriniz, abonelik veya hesap işlemleriniz için destek ekibimize doğrudan ulaşabilirsiniz.</p>
+                    <div class="bg-fabro-bg rounded-xl2 p-5 border border-fabro-line space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-[13px] text-fabro-muted block">Destek e-postası</span>
+                                <span class="font-semibold text-[15px] text-fabro-ink select-all break-all">${SUPPORT}</span>
+                            </div>
+                            <button onclick="copyText('${SUPPORT}')" class="min-h-[44px] px-4 rounded-full bg-fabro-surface border border-fabro-line text-[13px] font-display font-semibold text-fabro-ink hover:border-fabro-ink transition-colors flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>Kopyala
+                            </button>
+                        </div>
+                        <div class="pt-3 border-t border-fabro-line text-[13px] text-fabro-muted">Ortalama yanıt süresi: <strong class="text-fabro-ink">24 saat içinde</strong> (hafta içi)</div>
+                    </div>
+                    ${okBtn('Tamam')}
+                </div>`;
+            }
+            if (!html) return;
+            $('modal-content').innerHTML = html;
+            showModal();
+        }
+
+        // ===== Kopyalama =====
+        async function copyText(text) {
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+            const toast = $('toast-box'), msg = $('toast-message');
+            msg.textContent = ok ? `${text} panoya kopyalandı` : 'Kopyalanamadı, adresi elle seçip kopyalayın';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2200);
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== Açılış sahnesi: Fabro → uygulamalar (marka rehberi: nokta merkezde doğar, uygulamada dışarı çıkar) =====
+        const SPLASH_APPS = [
+            { icon: 'quiboo', app: 'quiboo', wm: ['QUIBOO'], color: 'var(--wm-quiboo)' },
+            { icon: 'mini', app: 'quiboo', wm: ['QUIBOO', 'Mini'], color: 'var(--wm-quiboo)' },
+            { icon: 'voyaboo', app: 'voyaboo', wm: ['VOYABOO'], color: 'var(--wm-voyaboo)' },
+            { icon: 'caliso', app: 'caliso', wm: ['CALISO'], color: 'var(--wm-caliso)' },
+            { icon: 'moono', app: 'moono', wm: ['MOONO'], color: 'var(--wm-moono)' },
+            { icon: 'quant', app: 'moono', wm: ['MOONO', 'Quant'], color: 'var(--wm-moono)' }
+        ];
+        function initSplash() {
+            const ring = $('sp-ring'), symG = $('sp-sym'), dot = $('sp-dot'), g0 = $('spg0'), g1 = $('spg1');
+            const w0 = $('sp-w0'), w1 = $('sp-w1'), glow = $('splash-glow'), btn = $('splash');
+            const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+            const INKC = hex(INK), CREAM = hex(C), SEALC = hex(SEAL_C);
+            const cl = x => Math.max(0, Math.min(1, x)), seg = (t, a, b) => cl((t - a) / (b - a));
+            const io = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+            const out = x => 1 - (1 - x) ** 3;
+            const back = x => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+            const lerp = (a, b, k) => a + (b - a) * k;
+            const mixC = (a, b, k) => a.map((v, i) => Math.round(lerp(v, b[i], k)));
+            const lift = (c, k) => c.map(v => Math.round(v + (255 - v) * k));
+            const rgb = c => `rgb(${c.join(',')})`;
+            const P0 = [50, 50], CP = [30, 47], P1 = SEAL;
+            const RL = ring.getTotalLength();
+            ring.style.strokeDasharray = RL;
+            const INTRO = 1000, CYCLE = 5400;
+            let idx = -1, parts = [], cur = null;
+
+            function setApp(i) {
+                idx = i; cur = SPLASH_APPS[i];
+                const a = icons[cur.icon];
+                symG.innerHTML = sym[cur.icon](a.s);
+                parts = [...symG.children].map(el => {
+                    const stroked = el.getAttribute('fill') === 'none';
+                    let L = 0;
+                    if (stroked) { L = el.getTotalLength(); el.style.strokeDasharray = L; el.style.strokeDashoffset = L; }
+                    else { el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center'; el.style.transform = 'scale(0)'; }
+                    return { el, stroked, L };
+                });
+                $('sp-wm').innerHTML = wordmark(cur.wm[0], cur.wm[1]);
+                $('sp-wm').style.color = cur.color;
+            }
+
+            function frame(tt) {
+                // Giriş: halka çizilir, merkez nokta oturur
+                ring.style.strokeDashoffset = RL * (1 - io(seg(tt, 0, 700)));
+                if (tt < INTRO) {
+                    dot.setAttribute('cx', 50); dot.setAttribute('cy', 50);
+                    dot.setAttribute('r', (8.5 * back(seg(tt, 450, 800))).toFixed(2));
+                    dot.setAttribute('stroke-width', 0);
+                    g1.setAttribute('stop-color', rgb(INKC)); g0.setAttribute('stop-color', rgb(lift(INKC, .12)));
+                    w0.style.opacity = 1; w1.style.opacity = 0; glow.style.opacity = 0;
+                    return;
+                }
+                const n = Math.floor((tt - INTRO) / CYCLE), t = (tt - INTRO) % CYCLE;
+                const i = n % SPLASH_APPS.length;
+                if (i !== idx) setApp(i);
+                const a = icons[cur.icon];
+                // Gidiş ve dönüş
+                const go = io(seg(t, 600, 1550)), ret = io(seg(t, 4500, 5200));
+                const m = go * (1 - ret);
+                const x = (1 - m) ** 2 * P0[0] + 2 * (1 - m) * m * CP[0] + m * m * P1[0];
+                const y = (1 - m) ** 2 * P0[1] + 2 * (1 - m) * m * CP[1] + m * m * P1[1];
+                dot.setAttribute('cx', x.toFixed(2)); dot.setAttribute('cy', y.toFixed(2));
+                dot.setAttribute('r', lerp(8.5, 5.4, m).toFixed(2));
+                const halo = out(seg(t, 1000, 1650)) * (1 - io(seg(t, 4500, 4900)));
+                dot.setAttribute('stroke-width', ((a.halo || 2.4) * halo).toFixed(2));
+                dot.setAttribute('fill', rgb(SEALC));
+                const k = io(seg(t, 700, 1650)) * (1 - ret);
+                const base = mixC(INKC, hex(a.bg), k);
+                g1.setAttribute('stop-color', rgb(base)); g0.setAttribute('stop-color', rgb(lift(base, .12)));
+                glow.style.background = a.bg; glow.style.opacity = (.35 * k).toFixed(3);
+                // Sembol çizilir, dönüşte söner
+                const draw = io(seg(t, 1650, 2350));
+                parts.forEach(p => {
+                    if (p.stroked) p.el.style.strokeDashoffset = p.L * (1 - draw);
+                    else p.el.style.transform = `scale(${back(seg(t, 1900, 2350)).toFixed(3)})`;
+                });
+                symG.style.opacity = 1 - io(seg(t, 4400, 4700));
+                // Wordmark
+                const w = io(seg(t, 1200, 1900)) * (1 - io(seg(t, 4400, 4900)));
+                w0.style.opacity = 1 - w; w0.style.transform = `translateY(${-8 * w}px)`;
+                w1.style.opacity = w; w1.style.transform = `translateY(${8 * (1 - w)}px)`;
+                w1.style.pointerEvents = w > .5 ? 'auto' : 'none';
+                btn.setAttribute('aria-label', w > .5 ? `${icons[cur.icon].name} ayrıntıları` : 'Fabro Studio uygulamaları');
+            }
+
+            btn.addEventListener('click', () => {
+                const shown = parseFloat(w1.style.opacity || 0) > .5;
+                if (shown && cur) openAppModal(cur.app);
+                else $('urunler').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Hareket azaltma: sabit Fabro logosu
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) { frame(INTRO - 1); ring.style.strokeDashoffset = 0; dot.setAttribute('r', 8.5); return; }
+
+            let tt = 0, last = null, visible = true;
+            const io2 = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .1 });
+            io2.observe(btn);
+            function tick(now) {
+                const running = visible && !document.hidden && $('app-modal').classList.contains('hidden');
+                if (last !== null && running) tt += Math.min(now - last, 100);
+                last = now;
+                frame(tt);
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // ===== Tema: varsayılan karanlık, düğmeyle açık moda geçilebilir =====
+        const root = document.documentElement;
+        const isDark = () => root.dataset.theme !== 'light';
+        function syncTheme() {
+            const dark = isDark();
+            root.classList.toggle('is-dark', dark);
+            $('theme-btn').setAttribute('aria-label', dark ? 'Açık moda geç' : 'Karanlık moda geç');
+        }
+        function toggleTheme() {
+            root.dataset.theme = isDark() ? 'light' : 'dark';
+            try { localStorage.setItem('fabro-theme', root.dataset.theme); } catch (e) {}
+            syncTheme();
+        }
+        let saved = null;
+        try { saved = localStorage.getItem('fabro-theme'); } catch (e) {}
+        root.dataset.theme = (saved === 'light') ? 'light' : 'dark';
+        new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        syncTheme();
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAppModal(); });
+
+        // Satır içi onclick'ler için dışa aç
+        Object.assign(window, { openAppModal, closeAppModal, openLegalModal, copyText, scrollToTop, toggleTheme });
+
+        render();
+        initSplash();
+    }
+    </script>
+</body>
+</html>
